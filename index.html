@@ -60,7 +60,7 @@
 
   <script>
     // TAMPAL PAUTAN CSV GOOGLE SHEET ANDA DI BAWAH INI:
-    const PAUTAN_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTu-LB5KtBtSglt5moiSJFxUiUdkt1oYFqFRSzyLkEniDfbHR9AsGvFZqgioE6L_xov54Ai6OMKACyd/pub?gid=0&single=true&output=csv";
+    const PAUTAN_CSV = "TAMPAL_PAUTAN_CSV_ANDA_DI_SINI";
 
     let semuaData = [];
 
@@ -78,20 +78,24 @@
     function isiPilihanZon() {
       const senaraiZon = [...new Set(semuaData.map(r => r["ZON"]).filter(Boolean))];
       const dropdown = document.getElementById("tapisZon");
+      let pilihanHTML = '<option value="SEMUA">Semua Zon</option>';
       senaraiZon.forEach(z => {
-        dropdown.innerHTML += `<option value="${z}">${z}</option>`;
+        pilihanHTML += `<option value="${z}">${z}</option>`;
       });
+      dropdown.innerHTML = pilihanHTML;
     }
 
     function paparData() {
       const zonDipilih = document.getElementById("tapisZon").value;
       const jadual = document.getElementById("senarai-data");
-      jadual.innerHTML = "";
 
       let jumlah = 0, normal = 0, kurang = 0, lebih = 0;
+      let barisHTML = [];
+      const hadPaparan = 100; // Papar 100 rekod teratas supaya skrin sangat laju
 
-      semuaData.forEach(r => {
-        if (zonDipilih !== "SEMUA" && r["ZON"] !== zonDipilih) return;
+      for (let i = 0; i < semuaData.length; i++) {
+        const r = semuaData[i];
+        if (zonDipilih !== "SEMUA" && r["ZON"] !== zonDipilih) continue;
 
         jumlah++;
         const status = (r["Status BMI"] || "").toUpperCase();
@@ -99,18 +103,33 @@
         else if (status.includes("KURANG") || status.includes("SUSUT") || status.includes("THIN")) kurang++;
         else if (status.includes("LEBIH") || status.includes("OBES") || status.includes("OVER")) lebih++;
 
-        jadual.innerHTML += `
-          <tr class="hover:bg-slate-50">
-            <td class="p-3 font-medium">${r["ZON"] || "-"}</td>
-            <td class="p-3">${r["Nama"] || "-"}</td>
-            <td class="p-3">${r["Umur"] || "-"}</td>
-            <td class="p-3">${r["Berat Badan (kg)"] || "-"}</td>
-            <td class="p-3">${r["Ukuran Tinggi (cm)"] || "-"}</td>
-            <td class="p-3 font-bold">${r["BMI"] || "-"}</td>
-            <td class="p-3 font-semibold text-teal-700">${r["Status BMI"] || "-"}</td>
+        // Hanya bina baris jadual sehingga hadPaparan
+        if (barisHTML.length < hadPaparan) {
+          barisHTML.push(`
+            <tr class="hover:bg-slate-50">
+              <td class="p-3 font-medium">${r["ZON"] || "-"}</td>
+              <td class="p-3">${r["Nama"] || "-"}</td>
+              <td class="p-3">${r["Umur"] || "-"}</td>
+              <td class="p-3">${r["Berat Badan (kg)"] || "-"}</td>
+              <td class="p-3">${r["Ukuran Tinggi (cm)"] || "-"}</td>
+              <td class="p-3 font-bold">${r["BMI"] || "-"}</td>
+              <td class="p-3 font-semibold text-teal-700">${r["Status BMI"] || "-"}</td>
+            </tr>
+          `);
+        }
+      }
+
+      // Lukis semua baris sekali gus (sangat pantas)
+      if (jumlah > hadPaparan) {
+        barisHTML.push(`
+          <tr>
+            <td colspan="7" class="p-3 text-center text-xs bg-amber-50 text-amber-800">
+              Memaparkan ${hadPaparan} daripada ${jumlah} rekod keseluruhan. Sila tapis mengikut Zon untuk melihat rekod khusus.
+            </td>
           </tr>
-        `;
-      });
+        `);
+      }
+      jadual.innerHTML = barisHTML.join("");
 
       document.getElementById("bil-jumlah").innerText = jumlah;
       document.getElementById("bil-normal").innerText = normal;
