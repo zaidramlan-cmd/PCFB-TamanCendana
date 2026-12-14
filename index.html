@@ -3,52 +3,120 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard Antropometri</title>
+  <title>Pemantauan Antropometri PCFB</title>
   <script src="https://tailwindcss.com"></script>
+  <script src="https://cloudflare.com"></script>
 </head>
 <body class="bg-slate-50 text-slate-800 p-6">
 
-  <div class="max-w-5xl mx-auto space-y-6">
-    <h1 class="text-2xl font-bold text-teal-800">Pemantauan Status Antropometri</h1>
+  <div class="max-w-6xl mx-auto space-y-6">
+    <div class="flex flex-wrap justify-between items-center gap-3">
+      <h1 class="text-2xl font-bold text-teal-800">Pemantauan Status Antropometri</h1>
+      <select id="tapisZon" onchange="paparData()" class="border border-slate-300 rounded-lg px-3 py-1.5 text-sm bg-white">
+        <option value="SEMUA">Semua Zon</option>
+      </select>
+    </div>
 
-    <!-- 4 Kad Ringkasan -->
+    <!-- Kad Ringkasan -->
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-      <div class="bg-white p-4 rounded-lg shadow">
-        <p class="text-xs text-slate-500">KURANG BERAT</p>
-        <p id="bil-kurang" class="text-2xl font-bold text-sky-600">0</p>
+      <div class="bg-white p-4 rounded-lg shadow border-l-4 border-slate-600">
+        <p class="text-xs text-slate-500">JUMLAH REKOD</p>
+        <p id="bil-jumlah" class="text-2xl font-bold text-slate-800">0</p>
       </div>
-      <div class="bg-white p-4 rounded-lg shadow">
+      <div class="bg-white p-4 rounded-lg shadow border-l-4 border-emerald-500">
         <p class="text-xs text-slate-500">NORMAL</p>
         <p id="bil-normal" class="text-2xl font-bold text-emerald-600">0</p>
       </div>
-      <div class="bg-white p-4 rounded-lg shadow">
-        <p class="text-xs text-slate-500">BERLEBIHAN</p>
-        <p id="bil-lebih" class="text-2xl font-bold text-amber-600">0</p>
+      <div class="bg-white p-4 rounded-lg shadow border-l-4 border-amber-500">
+        <p class="text-xs text-slate-500">SUSUT / KURANG BERAT</p>
+        <p id="bil-kurang" class="text-2xl font-bold text-amber-600">0</p>
       </div>
-      <div class="bg-white p-4 rounded-lg shadow">
-        <p class="text-xs text-slate-500">OBES</p>
-        <p id="bil-obes" class="text-2xl font-bold text-rose-600">0</p>
+      <div class="bg-white p-4 rounded-lg shadow border-l-4 border-rose-500">
+        <p class="text-xs text-slate-500">BERLEBIHAN / OBES</p>
+        <p id="bil-lebih" class="text-2xl font-bold text-rose-600">0</p>
       </div>
     </div>
 
     <!-- Jadual Peserta -->
-    <div class="bg-white rounded-lg shadow overflow-hidden">
+    <div class="bg-white rounded-lg shadow overflow-x-auto">
       <table class="w-full text-left text-sm">
         <thead class="bg-teal-800 text-white">
           <tr>
+            <th class="p-3">Zon</th>
             <th class="p-3">Nama</th>
+            <th class="p-3">Umur</th>
             <th class="p-3">Berat (kg)</th>
             <th class="p-3">Tinggi (cm)</th>
             <th class="p-3">BMI</th>
-            <th class="p-3">Status</th>
+            <th class="p-3">Status BMI</th>
           </tr>
         </thead>
         <tbody id="senarai-data" class="divide-y">
-          <tr><td colspan="5" class="p-4 text-center text-slate-400">Menunggu sambungan Google Sheet...</td></tr>
+          <tr><td colspan="7" class="p-4 text-center text-slate-400">Memuatkan data...</td></tr>
         </tbody>
       </table>
     </div>
   </div>
 
+  <script>
+    // TAMPAL PAUTAN CSV GOOGLE SHEET ANDA DI BAWAH INI:
+    const PAUTAN_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTu-LB5KtBtSglt5moiSJFxUiUdkt1oYFqFRSzyLkEniDfbHR9AsGvFZqgioE6L_xov54Ai6OMKACyd/pub?gid=0&single=true&output=csv";
+
+    let semuaData = [];
+
+    Papa.parse(PAUTAN_CSV, {
+      download: true,
+      header: true,
+      skipEmptyLines: true,
+      complete: function(hasil) {
+        semuaData = hasil.data.filter(r => r["Nama"]);
+        isiPilihanZon();
+        paparData();
+      }
+    });
+
+    function isiPilihanZon() {
+      const senaraiZon = [...new Set(semuaData.map(r => r["ZON"]).filter(Boolean))];
+      const dropdown = document.getElementById("tapisZon");
+      senaraiZon.forEach(z => {
+        dropdown.innerHTML += `<option value="${z}">${z}</option>`;
+      });
+    }
+
+    function paparData() {
+      const zonDipilih = document.getElementById("tapisZon").value;
+      const jadual = document.getElementById("senarai-data");
+      jadual.innerHTML = "";
+
+      let jumlah = 0, normal = 0, kurang = 0, lebih = 0;
+
+      semuaData.forEach(r => {
+        if (zonDipilih !== "SEMUA" && r["ZON"] !== zonDipilih) return;
+
+        jumlah++;
+        const status = (r["Status BMI"] || "").toUpperCase();
+        if (status.includes("NORMAL")) normal++;
+        else if (status.includes("KURANG") || status.includes("SUSUT") || status.includes("THIN")) kurang++;
+        else if (status.includes("LEBIH") || status.includes("OBES") || status.includes("OVER")) lebih++;
+
+        jadual.innerHTML += `
+          <tr class="hover:bg-slate-50">
+            <td class="p-3 font-medium">${r["ZON"] || "-"}</td>
+            <td class="p-3">${r["Nama"] || "-"}</td>
+            <td class="p-3">${r["Umur"] || "-"}</td>
+            <td class="p-3">${r["Berat Badan (kg)"] || "-"}</td>
+            <td class="p-3">${r["Ukuran Tinggi (cm)"] || "-"}</td>
+            <td class="p-3 font-bold">${r["BMI"] || "-"}</td>
+            <td class="p-3 font-semibold text-teal-700">${r["Status BMI"] || "-"}</td>
+          </tr>
+        `;
+      });
+
+      document.getElementById("bil-jumlah").innerText = jumlah;
+      document.getElementById("bil-normal").innerText = normal;
+      document.getElementById("bil-kurang").innerText = kurang;
+      document.getElementById("bil-lebih").innerText = lebih;
+    }
+  </script>
 </body>
 </html>
