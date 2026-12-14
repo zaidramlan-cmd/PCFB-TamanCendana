@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Antropometri</title>
+  <script src="https://tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 p-6">
+
+  <div class="max-w-5xl mx-auto space-y-6">
+    <h1 class="text-2xl font-bold text-teal-800">Pemantauan Status Antropometri</h1>
+
+    <!-- 4 Kad Ringkasan -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div class="bg-white p-4 rounded-lg shadow">
+        <p class="text-xs text-slate-500">KURANG BERAT</p>
+        <p id="bil-kurang" class="text-2xl font-bold text-sky-600">0</p>
+      </div>
+      <div class="bg-white p-4 rounded-lg shadow">
+        <p class="text-xs text-slate-500">NORMAL</p>
+        <p id="bil-normal" class="text-2xl font-bold text-emerald-600">0</p>
+      </div>
+      <div class="bg-white p-4 rounded-lg shadow">
+        <p class="text-xs text-slate-500">BERLEBIHAN</p>
+        <p id="bil-lebih" class="text-2xl font-bold text-amber-600">0</p>
+      </div>
+      <div class="bg-white p-4 rounded-lg shadow">
+        <p class="text-xs text-slate-500">OBES</p>
+        <p id="bil-obes" class="text-2xl font-bold text-rose-600">0</p>
+      </div>
+    </div>
+
+    <!-- Jadual Peserta -->
+    <div class="bg-white rounded-lg shadow overflow-hidden">
+      <table class="w-full text-left text-sm">
+        <thead class="bg-teal-800 text-white">
+          <tr>
+            <th class="p-3">Nama</th>
+            <th class="p-3">Berat (kg)</th>
+            <th class="p-3">Tinggi (cm)</th>
+            <th class="p-3">BMI</th>
+            <th class="p-3">Status</th>
+          </tr>
+        </thead>
+        <tbody id="senarai-data" class="divide-y">
+          <tr><td colspan="5" class="p-4 text-center text-slate-400">Menunggu sambungan Google Sheet...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</body>
+</html>
